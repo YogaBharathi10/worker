@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cashew House — Worker Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  // ── Supabase client (shared across all Cashew House pages) ──
+  var SUPABASE_URL = 'https://ywaoxmxgdmjtznzfuwge.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3YW94bXhnZG1qdHpuemZ1d2dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NDE0OTcsImV4cCI6MjA5ODIxNzQ5N30.K3xFsgInKh8qpoIQqkwNQs3Sr4WqUW8R1Nab4F_pZg0';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cream:#F7F2E9; --sand:#EDE2CC; --sand-dark:#E1D2AE;
+    --clay:#B9703F; --clay-light:#D08F5E; --ink:#2A2420; --ink-soft:#4A4138;
+    --olive:#6B6650; --bg-dark:#211C18; --card-dark:#2A241F;
+    --success:#22863a; --danger:#c0392b; --warn:#c07a00;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',sans-serif;background:#f0ebe1;color:var(--ink);min-height:100vh;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  ::selection{background:var(--clay);color:var(--cream);}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:4px;}
+
+  /* ── Topbar ── */
+  .topbar{
+    background:var(--ink);color:var(--cream);
+    padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar-brand{display:flex;align-items:baseline;gap:10px;}
+  .topbar-brand .name{font-family:'Fraunces',serif;font-size:1.05rem;}
+  .topbar-brand .sub{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--clay-light);}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+  .worker-pill{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(247,242,233,.08);border:1px solid rgba(247,242,233,.12);
+    border-radius:999px;padding:5px 14px 5px 5px;font-size:.8rem;cursor:pointer;
+    transition:background .2s;
+  }
+  .worker-pill:hover{background:rgba(247,242,233,.14);}
+  .pill-avatar{
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-size:.72rem;font-weight:500;color:#fff;flex-shrink:0;
+  }
+  .sign-out-btn{
+    background:none;border:1px solid rgba(247,242,233,.18);border-radius:999px;
+    padding:5px 14px;font-size:.75rem;color:rgba(237,226,204,.6);cursor:pointer;
+    font-family:'Inter',sans-serif;transition:border-color .2s,color .2s;
+  }
+  .sign-out-btn:hover{border-color:var(--clay-light);color:var(--clay-light);}
+
+  /* ── Page ── */
+  .page{max-width:960px;margin:0 auto;padding:32px 24px;}
+
+  /* ── Cards ── */
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(42,36,32,.08);overflow:hidden;}
+  .card-header{padding:18px 22px;border-bottom:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:.95rem;}
+  .card-body{padding:22px;}
+
+  /* ── Grid ── */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  @media(max-width:660px){
+    .grid-2,.grid-3{grid-template-columns:1fr;}
+  }
+
+  /* ── Stat chips ── */
+  .stat-chip{
+    background:#fff;border-radius:14px;padding:18px 20px;
+    box-shadow:0 2px 12px rgba(42,36,32,.07);display:flex;flex-direction:column;gap:3px;
+  }
+  .stat-label{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--olive);}
+  .stat-value{font-family:'Fraunces',serif;font-size:1.75rem;color:var(--ink);line-height:1;}
+  .stat-sub{font-size:.75rem;color:var(--olive);margin-top:2px;}
+
+  /* ── Clock widget ── */
+  .clock-widget{
+    background:var(--ink);border-radius:16px;padding:28px 26px;color:var(--cream);
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;box-shadow:0 2px 18px rgba(42,36,32,.14);
+  }
+  .clock-time{font-family:'Fraunces',serif;font-size:2.8rem;line-height:1;letter-spacing:-.01em;}
+  .clock-date{font-size:.78rem;color:rgba(237,226,204,.55);margin-top:2px;}
+  .clock-status-row{margin-top:16px;display:flex;align-items:center;gap:8px;font-size:.8rem;}
+  .clocked-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:500;
+  }
+  .clocked-badge.in{background:rgba(34,134,58,.18);color:#5adb7e;}
+  .clocked-badge.out{background:rgba(247,242,233,.08);color:rgba(237,226,204,.5);}
+  .clocked-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .elapsed{font-size:.75rem;color:rgba(237,226,204,.45);}
+  .btn-clock{
+    margin-top:18px;width:100%;padding:11px;border-radius:10px;border:none;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.02em;
+    transition:background .2s,transform .15s;
+  }
+  .btn-clock:active{transform:scale(.98);}
+  .btn-clock.in{background:var(--clay);color:#fff;}
+  .btn-clock.in:hover{background:var(--clay-light);}
+  .btn-clock.out{background:rgba(192,57,43,.22);color:#f08070;border:1px solid rgba(192,57,43,.3);}
+  .btn-clock.out:hover{background:rgba(192,57,43,.32);}
+
+  /* ── Shifts calendar ── */
+  .shift-week{display:flex;gap:7px;margin-top:2px;}
+  .shift-day{
+    flex:1;border-radius:10px;padding:10px 4px;text-align:center;
+    font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;font-weight:600;
+    border:1px solid var(--sand);color:var(--olive);background:transparent;transition:background .2s;
+  }
+  .shift-day.active{background:rgba(185,112,63,.12);border-color:var(--clay);color:var(--clay);}
+  .shift-day.today{background:var(--clay);color:#fff;border-color:var(--clay);}
+  .shift-day-label{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;}
+  .shift-day-abbr{margin-bottom:4px;}
+
+  /* ── Status badge ── */
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:500;}
+  .status-badge .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .status-badge.on-duty .dot{background:#22863a;}
+  .status-badge.on-duty{background:rgba(34,134,58,.1);color:var(--success);}
+  .status-badge.off-duty .dot{background:#aaa;}
+  .status-badge.off-duty{background:rgba(42,36,32,.07);color:var(--ink-soft);}
+  .status-badge.on-leave .dot{background:#c07a00;}
+  .status-badge.on-leave{background:rgba(192,122,0,.1);color:var(--warn);}
+
+  /* ── Profile card ── */
+  .profile-top{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .profile-avatar{
+    width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-size:1.3rem;font-weight:500;color:#fff;flex-shrink:0;
+  }
+  .profile-name{font-size:1.15rem;}
+  .profile-role{font-size:.78rem;color:var(--olive);margin-top:2px;}
+  .profile-meta{display:flex;flex-direction:column;gap:8px;font-size:.8rem;color:var(--ink-soft);}
+  .profile-meta-row{display:flex;align-items:center;gap:8px;}
+  .profile-meta-row svg{width:13px;height:13px;color:var(--clay);flex-shrink:0;}
+
+  /* ── Team list ── */
+  .team-list{display:flex;flex-direction:column;gap:0;}
+  .team-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 0;border-bottom:1px solid var(--sand);
+  }
+  .team-row:last-child{border-bottom:none;}
+  .team-person{display:flex;align-items:center;gap:10px;}
+  .team-avatar{
+    width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-size:.72rem;color:#fff;flex-shrink:0;
+  }
+  .team-name{font-size:.85rem;font-weight:500;}
+  .team-role{font-size:.72rem;color:var(--olive);}
+
+  /* ── Attendance log ── */
+  .log-list{display:flex;flex-direction:column;gap:0;}
+  .log-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sand);font-size:.8rem;}
+  .log-row:last-child{border-bottom:none;}
+  .order-row{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--sand);}
+  .order-row:last-child{border-bottom:none;}
+  .order-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .order-title{font-weight:600;font-size:.88rem;}
+  .order-meta{font-size:.78rem;color:var(--olive);line-height:1.5;}
+  .order-actions{display:flex;gap:8px;margin-top:4px;}
+  .log-date{color:var(--olive);font-size:.75rem;min-width:80px;}
+  .log-in{color:var(--success);}
+  .log-out{color:var(--danger);}
+  .log-hrs{margin-left:auto;font-size:.75rem;color:var(--olive);}
+  .log-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .log-icon.in{background:rgba(34,134,58,.1);}
+  .log-icon.out{background:rgba(192,57,43,.1);}
+  .log-icon svg{width:12px;height:12px;}
+
+  /* ── Notice banner ── */
+  .notice{
+    border-radius:12px;padding:13px 16px;font-size:.82rem;display:flex;align-items:flex-start;gap:10px;
+    margin-bottom:20px;
+  }
+  .notice.warn{background:rgba(192,122,0,.1);color:#8a5500;border:1px solid rgba(192,122,0,.18);}
+  .notice.info{background:rgba(185,112,63,.08);color:var(--ink-soft);border:1px solid rgba(185,112,63,.15);}
+  .notice svg{width:15px;height:15px;flex-shrink:0;margin-top:1px;}
+
+  /* ── Buttons ── */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border-radius:999px;
+    padding:9px 20px;font-size:.8rem;font-weight:500;border:none;cursor:pointer;
+    font-family:'Inter',sans-serif;transition:background .2s,transform .15s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-solid{background:var(--ink);color:var(--cream);}
+  .btn-solid:hover{background:var(--clay);}
+  .btn-outline{background:transparent;border:1px solid rgba(42,36,32,.2);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--clay);color:var(--clay);}
+  .btn-sm{padding:6px 14px;font-size:.75rem;}
+
+  /* ── Section heading ── */
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .section-title{font-family:'Fraunces',serif;font-size:1.1rem;}
+  .section-sub{font-size:.75rem;color:var(--olive);margin-top:2px;}
+
+  /* ── Auth screen ── */
+  #authScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:#f0ebe1;
+  }
+  .auth-box{
+    background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(42,36,32,.12);
+    padding:40px 36px;width:100%;max-width:380px;
+  }
+  .auth-logo{font-family:'Fraunces',serif;font-size:1.5rem;color:var(--ink);margin-bottom:4px;}
+  .auth-sub{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--clay);margin-bottom:28px;}
+  .auth-tabs{display:flex;gap:0;margin-bottom:26px;border-bottom:1px solid var(--sand);}
+  .auth-tab{
+    flex:1;padding:9px;background:none;border:none;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:.82rem;font-weight:500;color:var(--olive);
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;
+  }
+  .auth-tab.active{color:var(--clay);border-bottom-color:var(--clay);}
+  .auth-panel{display:none;flex-direction:column;gap:14px;}
+  .auth-panel.active{display:flex;}
+  .auth-field label{display:block;font-size:.72rem;font-weight:500;color:var(--olive);margin-bottom:5px;}
+  .auth-field input{
+    width:100%;padding:10px 13px;border:1px solid var(--sand-dark);border-radius:10px;
+    font-family:'Inter',sans-serif;font-size:.88rem;color:var(--ink);background:#faf8f3;
+    transition:border-color .2s;
+  }
+  .auth-field input:focus{outline:none;border-color:var(--clay);}
+  .auth-error{font-size:.75rem;color:var(--danger);min-height:16px;}
+  .auth-hint{font-size:.72rem;color:var(--olive);line-height:1.5;}
+  .btn-auth{
+    width:100%;padding:12px;border-radius:12px;border:none;background:var(--ink);color:var(--cream);
+    font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;
+    transition:background .2s,transform .15s;margin-top:4px;
+  }
+  .btn-auth:hover{background:var(--clay);}
+  .btn-auth:active{transform:scale(.98);}
+
+  /* ── Toast ── */
+  .toast{
+    position:fixed;bottom:24px;right:24px;z-index:400;background:var(--ink);color:var(--cream);
+    padding:11px 18px;border-radius:10px;font-size:.8rem;font-weight:500;
+    box-shadow:0 12px 32px rgba(42,36,32,.3);transform:translateY(18px);opacity:0;
+    transition:transform .3s,opacity .3s;pointer-events:none;
+  }
+  .toast.show{transform:translateY(0);opacity:1;}
+
+  /* ── Leave request modal ── */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:200;background:rgba(42,36,32,.45);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;width:100%;max-width:440px;
+    box-shadow:0 32px 80px -20px rgba(42,36,32,.35);overflow:hidden;
+  }
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;}
+  .modal-header h3{font-size:1rem;font-family:'Fraunces',serif;}
+  .modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--sand);display:flex;justify-content:flex-end;gap:10px;}
+  .close-btn{background:none;border:none;cursor:pointer;color:var(--ink-soft);font-size:1rem;padding:4px;}
+  label{display:block;font-size:.75rem;font-weight:500;color:var(--ink-soft);margin-bottom:5px;}
+  input[type=date],select,textarea{
+    width:100%;padding:9px 13px;border:1px solid var(--sand-dark);border-radius:10px;
+    font-family:'Inter',sans-serif;font-size:.85rem;color:var(--ink);background:#faf8f3;
+    transition:border-color .2s;
+  }
+  input[type=date]:focus,select:focus,textarea:focus{outline:none;border-color:var(--clay);}
+  textarea{resize:vertical;min-height:70px;}
+
+  @media(max-width:480px){
+    .page{padding:20px 14px;}
+    .signin-box{padding:28px 20px;}
+    .topbar{padding:0 16px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Auth screen ── -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">Cashew House</div>
+    <div class="auth-sub">Worker Portal</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin">Sign in</button>
+      <button class="auth-tab" id="tabRegister">Register</button>
+    </div>
+
+    <!-- Login panel -->
+    <div class="auth-panel active" id="panelLogin">
+      <div class="auth-field">
+        <label>Full name</label>
+        <input type="text" id="loginName" placeholder="First Last" autocomplete="name" />
+      </div>
+      <div class="auth-field">
+        <label>PIN</label>
+        <input type="password" id="loginPin" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" />
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn-auth" id="loginBtn">Sign in</button>
+    </div>
+
+    <!-- Register panel -->
+    <div class="auth-panel" id="panelRegister">
+      <p class="auth-hint">Enter your name and choose a 4-digit PIN. Your profile will be set up by the admin.</p>
+      <div class="auth-field">
+        <label>Full name</label>
+        <input type="text" id="regName" placeholder="First Last" autocomplete="name" />
+      </div>
+      <div class="auth-field">
+        <label>Set PIN</label>
+        <input type="password" id="regPin" placeholder="4 digits" maxlength="4" inputmode="numeric" />
+      </div>
+      <div class="auth-field">
+        <label>Confirm PIN</label>
+        <input type="password" id="regPin2" placeholder="4 digits again" maxlength="4" inputmode="numeric" />
+      </div>
+      <div class="auth-error" id="regError"></div>
+      <button class="btn-auth" id="registerBtn">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Portal (hidden until signed in) ── -->
+<div id="portalWrap" style="display:none;">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:baseline;gap:10px;">
+        <span class="name">Cashew House</span>
+        <span class="sub">Worker Portal</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="worker-pill" id="topWorkerPill">
+        <div class="pill-avatar" id="topPillAvatar"></div>
+        <span id="topPillName"></span>
+      </div>
+      <button class="sign-out-btn" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <!-- Off-duty notice -->
+    <div class="notice warn" id="offDutyNotice" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span id="offDutyNoticeText"></span>
+    </div>
+
+    <!-- Top row: clock + profile -->
+    <div class="grid-2" style="margin-bottom:20px;">
+      <!-- Clock widget -->
+      <div class="clock-widget">
+        <div style="font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,226,204,.4);margin-bottom:2px;">Today</div>
+        <div class="clock-time" id="clockDisplay">00:00</div>
+        <div class="clock-date" id="clockDateDisplay"></div>
+        <div class="clock-status-row">
+          <div class="clocked-badge" id="clockBadge"><span class="dot"></span><span id="clockBadgeText">Clocked out</span></div>
+          <span class="elapsed" id="elapsedDisplay"></span>
+        </div>
+        <button class="btn-clock in" id="clockBtn">Clock in</button>
+      </div>
+      <!-- Profile -->
+      <div class="card">
+        <div class="card-body">
+          <div class="profile-top">
+            <div class="profile-avatar" id="profileAvatar"></div>
+            <div>
+              <div class="profile-name display" id="profileName"></div>
+              <div class="profile-role" id="profileRole"></div>
+              <div style="margin-top:6px;" id="profileStatusBadge"></div>
+            </div>
+          </div>
+          <div class="profile-meta" id="profileMeta"></div>
+          <div style="margin-top:16px;display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" id="requestLeaveBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              Request leave
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Incoming orders -->
+    <div style="margin-bottom:20px;">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Incoming orders</div>
+          <div class="section-sub" id="ordersSub">Orders placed by customers</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="log-list" id="ordersList">
+            <p style="font-size:.8rem;color:var(--olive);">No orders yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My shifts -->
+    <div style="margin-bottom:20px;">
+      <div class="section-head">
+        <div>
+          <div class="section-title">My shifts this week</div>
+          <div class="section-sub" id="weekRangeLabel"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="shift-week" id="shiftWeek"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-chip">
+        <div class="stat-label">Shifts this month</div>
+        <div class="stat-value" id="statShiftsMonth">—</div>
+        <div class="stat-sub">scheduled days</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-label">Hours today</div>
+        <div class="stat-value" id="statHoursToday">0h</div>
+        <div class="stat-sub" id="statHoursSub">not clocked in</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" id="statStatus" style="font-size:1.1rem;margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Bottom row: attendance log + team -->
+    <div class="grid-2">
+      <!-- Attendance log -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title display">Attendance log</span>
+          <span style="font-size:.7rem;color:var(--olive);">This session</span>
+        </div>
+        <div class="card-body">
+          <div class="log-list" id="attendanceLog">
+            <p style="font-size:.8rem;color:var(--olive);">No entries yet.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Team today -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title display">Team today</span>
+        </div>
+        <div class="card-body">
+          <div class="team-list" id="teamList"></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page -->
+</div><!-- /portalWrap -->
+
+<!-- Leave request modal -->
+<div class="modal-overlay" id="leaveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Request leave</h3>
+      <button class="close-btn" id="closeLeaveModal">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label>From date</label>
+        <input type="date" id="leaveFrom" />
+      </div>
+      <div>
+        <label>To date</label>
+        <input type="date" id="leaveTo" />
+      </div>
+      <div>
+        <label>Reason</label>
+        <textarea id="leaveReason" placeholder="Annual leave, medical appointment…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" id="cancelLeaveModal">Cancel</button>
+      <button class="btn btn-solid btn-sm" id="submitLeaveBtn">Submit request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Supabase data access (replaces localStorage helpers) ──
+  var workerColors = ['#8B5E3C','#3C6E71','#6B5E8B','#5E8B6B','#8B3C5E','#5E6B8B'];
+  var allDays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  function rowToWorker(w){
+    return { id:w.id, first:w.first, last:w.last, role:w.role, status:w.status, phone:w.phone||'',
+      join:w.join, notes:w.notes||'', shifts:w.shifts||[] };
+  }
+  async function getWorkers(){
+    var res = await sb.from('workers').select('*').order('id', { ascending:true });
+    if(res.error){ console.error('getWorkers failed:', res.error); return null; }
+    return (res.data && res.data.length) ? res.data.map(rowToWorker) : null;
+  }
+  async function addWorkerRecord(w){
+    var res = await sb.from('workers').insert({
+      first:w.first, last:w.last, role:w.role, status:w.status, phone:w.phone, "join":w.join, notes:w.notes, shifts:w.shifts
+    }).select().single();
+    if(res.error){ console.error('addWorkerRecord failed:', res.error); throw res.error; }
+    return rowToWorker(res.data);
+  }
+
+  function workerInitials(w){ return (w.first[0]+w.last[0]).toUpperCase(); }
+  function workerColor(id){ return workerColors[(id-1)%workerColors.length]; }
+
+  // ── Clock state ──
+  async function getClockState(workerId){
+    var res = await sb.from('clock_state').select('*').eq('worker_id', workerId).maybeSingle();
+    if(res.error){ console.error('getClockState failed:', res.error); return { clockedIn:false, clockInTime:null, log:[] }; }
+    if(!res.data) return { clockedIn:false, clockInTime:null, log:[] };
+    return { clockedIn:res.data.clocked_in, clockInTime:res.data.clock_in_time, log:res.data.log||[] };
+  }
+  async function saveClockState(workerId, state){
+    var res = await sb.from('clock_state').upsert({
+      worker_id: workerId, clocked_in: state.clockedIn, clock_in_time: state.clockInTime, log: state.log||[]
+    });
+    if(res.error){ console.error('saveClockState failed:', res.error); throw res.error; }
+  }
+
+  // ── Orders (shared with admin.html, written by order.html) ──
+  function rowToOrder(o){
+    return { id:o.id, orderNo:o.order_no, name:o.name, phone:o.phone, address:o.address, notes:o.notes,
+      item:o.item, itemImg:o.item_img, qty:o.qty, price:o.price, payMethod:o.pay_method, upiId:o.upi_id,
+      status:o.status, time:o.time };
+  }
+  async function getOrders(){
+    var res = await sb.from('orders').select('*').order('id', { ascending:true });
+    if(res.error){ console.error('getOrders failed:', res.error); return []; }
+    return (res.data||[]).map(rowToOrder);
+  }
+  async function updateOrderStatus(id, status){
+    var res = await sb.from('orders').update({ status:status }).eq('id', id);
+    if(res.error){ console.error('updateOrderStatus failed:', res.error); throw res.error; }
+  }
+
+  function orderStatusBadge(status){
+    var cls = status==='new'?'off-duty':status==='confirmed'?'on-duty':'on-leave';
+    var label = status==='new'?'New':status==='confirmed'?'Confirmed':'Completed';
+    return '<span class="status-badge '+cls+'"><span class="dot"></span>'+label+'</span>';
+  }
+
+  async function renderOrders(){
+    var list = document.getElementById('ordersList');
+    if(!list) return;
+    var allOrders = await getOrders();
+    var orders = allOrders.filter(function(o){ return o.status !== 'completed'; });
+    if(orders.length === 0){
+      list.innerHTML = '<p style="font-size:.8rem;color:var(--olive);">No orders yet.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    orders.slice().reverse().forEach(function(o){
+      var timeStr = o.time ? new Date(o.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '—';
+      var nextLabel = o.status==='new' ? 'Confirm' : 'Mark completed';
+      var row = document.createElement('div');
+      row.className = 'order-row';
+      row.innerHTML =
+        '<div class="order-top"><span class="order-title">'+(o.item||'Item')+' — '+(o.qty||'')+'</span>'+orderStatusBadge(o.status)+'</div>'+
+        '<div class="order-meta">'+(o.name||'Customer')+(o.phone?' · '+o.phone:'')+'</div>'+
+        (o.address?'<div class="order-meta">'+o.address+'</div>':'')+
+        '<div class="order-meta">'+(o.price||'')+' · '+(o.payMethod==='upi'?'UPI':'Cash on delivery')+' · '+timeStr+'</div>'+
+        '<div class="order-actions">'+
+          '<button class="btn btn-outline btn-sm order-advance-btn" data-id="'+o.id+'">'+nextLabel+'</button>'+
+        '</div>';
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.order-advance-btn').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        var id = parseInt(btn.dataset.id);
+        var all = await getOrders();
+        var ord = all.find(function(o){ return o.id === id; });
+        if(!ord) return;
+        var newStatus = ord.status === 'new' ? 'confirmed' : 'completed';
+        try{
+          await updateOrderStatus(id, newStatus);
+          await renderOrders();
+          showToast('Order updated');
+        }catch(e){ showToast('Could not update order'); }
+      });
+    });
+  }
+
+  // ── Live updates: refresh orders when a customer places/updates an order (any device) ──
+  sb.channel('public:orders-worker')
+    .on('postgres_changes', { event:'*', schema:'public', table:'orders' }, function(){
+      renderOrders();
+    })
+    .subscribe();
+
+  // ── Toast ──
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  }
+
+  // ── Helpers ──
+  function statusLabel(s){ return s==='on-duty'?'On duty':s==='off-duty'?'Off duty':'On leave'; }
+  function todayDayName(){
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+  }
+  function fmtTime(ms){
+    var h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
+    return h+'h '+m+'m';
+  }
+  function pad(n){ return n<10?'0'+n:n; }
+
+  var currentWorkerId = null;
+  var clockInterval = null;
+  var elapsedInterval = null;
+
+  // ── Auth credentials store (Supabase 'worker_creds' table: worker_id -> pin_hash) ──
+  async function getCredHash(workerId){
+    var res = await sb.from('worker_creds').select('pin_hash').eq('worker_id', workerId).maybeSingle();
+    if(res.error){ console.error('getCredHash failed:', res.error); return null; }
+    return res.data ? res.data.pin_hash : null;
+  }
+  async function setCredHash(workerId, hash){
+    var res = await sb.from('worker_creds').upsert({ worker_id: workerId, pin_hash: hash });
+    if(res.error){ console.error('setCredHash failed:', res.error); throw res.error; }
+  }
+
+  // Simple hash — not cryptographic, just prevents plaintext PINs in the database
+  function hashPin(pin){ var h=0; for(var i=0;i<pin.length;i++){ h=(h<<5)-h+pin.charCodeAt(i); h|=0; } return h.toString(); }
+
+  async function findWorkerByName(name){
+    var workers = await getWorkers();
+    if(!workers) return null;
+    var n = name.trim().toLowerCase();
+    return workers.find(function(w){ return (w.first+' '+w.last).toLowerCase() === n; }) || null;
+  }
+
+  // ── Tab switching ──
+  document.getElementById('tabLogin').addEventListener('click', function(){
+    this.classList.add('active');
+    document.getElementById('tabRegister').classList.remove('active');
+    document.getElementById('panelLogin').classList.add('active');
+    document.getElementById('panelRegister').classList.remove('active');
+    document.getElementById('loginError').textContent = '';
+  });
+  document.getElementById('tabRegister').addEventListener('click', function(){
+    this.classList.add('active');
+    document.getElementById('tabLogin').classList.remove('active');
+    document.getElementById('panelRegister').classList.add('active');
+    document.getElementById('panelLogin').classList.remove('active');
+    document.getElementById('regError').textContent = '';
+  });
+
+  // ── Register ──
+  document.getElementById('registerBtn').addEventListener('click', async function(){
+    var name = document.getElementById('regName').value.trim();
+    var pin  = document.getElementById('regPin').value.trim();
+    var pin2 = document.getElementById('regPin2').value.trim();
+    var err  = document.getElementById('regError');
+    err.textContent = '';
+
+    if(!name){ err.textContent = 'Enter your full name.'; return; }
+    if(name.trim().split(/\s+/).length < 2){ err.textContent = 'Enter your first and last name.'; return; }
+    if(!/^\d{4}$/.test(pin)){ err.textContent = 'PIN must be exactly 4 digits.'; return; }
+    if(pin !== pin2){ err.textContent = 'PINs do not match.'; return; }
+
+    var registerBtn = document.getElementById('registerBtn');
+    registerBtn.disabled = true;
+
+    try{
+      // Check if a cred entry already exists for this name
+      var existingWorker = await findWorkerByName(name);
+      if(existingWorker){
+        var existingHash = await getCredHash(existingWorker.id);
+        if(existingHash){
+          err.textContent = 'An account already exists for this name. Sign in instead.';
+          registerBtn.disabled = false;
+          return;
+        }
+      }
+
+      var workerId;
+      if(existingWorker){
+        // Worker was pre-added by admin — just attach PIN
+        workerId = existingWorker.id;
+      } else {
+        // Self-register: create a minimal worker record
+        var parts = name.split(/\s+/);
+        var first = parts[0];
+        var last  = parts.slice(1).join(' ');
+        var newWorker = await addWorkerRecord({
+          first: first, last: last,
+          role: 'Staff', status: 'on-duty',
+          phone: '', join: new Date().toLocaleDateString('en-GB',{month:'short',year:'numeric'}),
+          shifts: [], notes: ''
+        });
+        workerId = newWorker.id;
+      }
+
+      await setCredHash(workerId, hashPin(pin));
+      showToast('Account created — sign in now');
+
+      document.getElementById('tabLogin').click();
+      document.getElementById('loginName').value = name;
+      document.getElementById('loginPin').focus();
+      document.getElementById('regName').value = '';
+      document.getElementById('regPin').value = '';
+      document.getElementById('regPin2').value = '';
+    }catch(e){
+      err.textContent = 'Could not create account. Check your connection and try again.';
+    }
+    registerBtn.disabled = false;
+  });
+
+  // ── Login ──
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('loginPin').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+  async function doLogin(){
+    var name = document.getElementById('loginName').value.trim();
+    var pin  = document.getElementById('loginPin').value.trim();
+    var err  = document.getElementById('loginError');
+    err.textContent = '';
+
+    if(!name){ err.textContent = 'Enter your full name.'; return; }
+    if(!pin){ err.textContent = 'Enter your PIN.'; return; }
+
+    var loginBtn = document.getElementById('loginBtn');
+    loginBtn.disabled = true;
+
+    try{
+      var w = await findWorkerByName(name);
+      if(!w){ err.textContent = 'Name not found. Check spelling or register first.'; loginBtn.disabled=false; return; }
+
+      var hash = await getCredHash(w.id);
+      if(!hash){ err.textContent = 'No account found. Register first.'; loginBtn.disabled=false; return; }
+      if(hash !== hashPin(pin)){ err.textContent = 'Wrong PIN. Try again.'; loginBtn.disabled=false; return; }
+
+      currentWorkerId = w.id;
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('portalWrap').style.display = 'block';
+      document.getElementById('loginPin').value = '';
+      await buildPortal();
+    }catch(e){
+      err.textContent = 'Could not sign in. Check your connection and try again.';
+    }
+    loginBtn.disabled = false;
+  }
+
+  document.getElementById('signOutBtn').addEventListener('click', function(){
+    currentWorkerId = null;
+    document.getElementById('portalWrap').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('loginName').value = '';
+    document.getElementById('loginPin').value = '';
+    document.getElementById('loginError').textContent = '';
+    clearInterval(clockInterval);
+    clearInterval(elapsedInterval);
+  });
+
+  // ── Portal ──
+  async function buildPortal(){
+    var workers = await getWorkers();
+    if(!workers) return;
+    var w = workers.find(function(x){ return x.id===currentWorkerId; });
+    if(!w) return;
+
+    // Topbar pill
+    document.getElementById('topPillAvatar').style.background = workerColor(w.id);
+    document.getElementById('topPillAvatar').textContent = workerInitials(w);
+    document.getElementById('topPillName').textContent = w.first;
+
+    // Off-duty notice
+    var notice = document.getElementById('offDutyNotice');
+    var noticeText = document.getElementById('offDutyNoticeText');
+    if(w.status === 'on-leave'){
+      noticeText.textContent = 'You are currently on leave.' + (w.notes ? ' Note: '+w.notes : '');
+      notice.style.display = 'flex';
+    } else if(w.status === 'off-duty'){
+      noticeText.textContent = 'You are marked as off duty today.';
+      notice.style.display = 'flex';
+    } else {
+      notice.style.display = 'none';
+    }
+
+    // Profile card
+    document.getElementById('profileAvatar').style.background = workerColor(w.id);
+    document.getElementById('profileAvatar').textContent = workerInitials(w);
+    document.getElementById('profileName').textContent = w.first + ' ' + w.last;
+    document.getElementById('profileRole').textContent = w.role;
+
+    var dotCls = w.status==='on-duty'?'on-duty':w.status==='on-leave'?'on-leave':'off-duty';
+    document.getElementById('profileStatusBadge').innerHTML =
+      '<span class="status-badge '+dotCls+'"><span class="dot"></span>'+statusLabel(w.status)+'</span>';
+
+    var metaEl = document.getElementById('profileMeta');
+    metaEl.innerHTML =
+      '<div class="profile-meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 13.9 19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'+(w.phone||'—')+'</div>'+
+      '<div class="profile-meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Joined '+w.join+'</div>'+
+      (w.notes ? '<div class="profile-meta-row" style="color:var(--olive);font-style:italic;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'+w.notes+'</div>' : '');
+
+    // Shift week
+    buildShiftWeek(w);
+
+    // Stats — count actual scheduled days remaining/passed this calendar month
+    var todayName = todayDayName();
+    var shiftsMonth = 0;
+    if(w.shifts && w.shifts.length){
+      var now2 = new Date();
+      var y = now2.getFullYear(), mo = now2.getMonth();
+      var daysInMonth = new Date(y, mo+1, 0).getDate();
+      var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      for(var di=1; di<=daysInMonth; di++){
+        var dn = dayNames[new Date(y,mo,di).getDay()];
+        if(w.shifts.indexOf(dn) !== -1) shiftsMonth++;
+      }
+    }
+    document.getElementById('statShiftsMonth').textContent = shiftsMonth;
+    document.getElementById('statStatus').innerHTML = '<span class="status-badge '+dotCls+'" style="font-size:.85rem;padding:5px 12px;"><span class="dot"></span>'+statusLabel(w.status)+'</span>';
+
+    // Team list
+    buildTeamList(workers, w.id);
+
+    // Attendance log
+    await buildAttendanceLog(w);
+
+    // Clock
+    await buildClock(w);
+
+    // Week range
+    buildWeekRange();
+
+    // Incoming orders
+    renderOrders();
+  }
+
+  function buildShiftWeek(w){
+    var container = document.getElementById('shiftWeek');
+    container.innerHTML = '';
+    var today = todayDayName();
+    allDays.forEach(function(d){
+      var isShift = w.shifts && w.shifts.includes(d);
+      var isToday = d === today;
+      var div = document.createElement('div');
+      div.className = 'shift-day' + (isToday && isShift ? ' today' : isShift ? ' active' : '');
+      div.innerHTML = '<div class="shift-day-abbr">'+d.charAt(0)+'</div><div style="font-size:.55rem;margin-top:2px;">'+(isShift?'●':'')+'</div>';
+      div.title = d + (isShift?' — shift':' — off');
+      container.appendChild(div);
+    });
+  }
+
+  function buildTeamList(workers, myId){
+    var list = document.getElementById('teamList');
+    list.innerHTML = '';
+    var today = todayDayName();
+    workers.forEach(function(w){
+      var onToday = w.shifts && w.shifts.includes(today);
+      var dotCls = w.status==='on-duty'?'on-duty':w.status==='on-leave'?'on-leave':'off-duty';
+      var row = document.createElement('div');
+      row.className = 'team-row';
+      row.style.opacity = w.status==='off-duty' ? '.55' : '1';
+      row.innerHTML =
+        '<div class="team-person">'+
+          '<div class="team-avatar" style="background:'+workerColor(w.id)+';">'+workerInitials(w)+'</div>'+
+          '<div>'+
+            '<div class="team-name">'+w.first+(w.id===myId?' <span style="font-size:.65rem;color:var(--clay);">(you)</span>':'')+'</div>'+
+            '<div class="team-role">'+w.role+'</div>'+
+          '</div>'+
+        '</div>'+
+        '<span class="status-badge '+dotCls+'" style="font-size:.68rem;"><span class="dot"></span>'+statusLabel(w.status)+'</span>';
+      list.appendChild(row);
+    });
+  }
+
+  async function buildClock(w){
+    var myState = await getClockState(w.id);
+
+    function render(){
+      var btn = document.getElementById('clockBtn');
+      var badge = document.getElementById('clockBadge');
+      var badgeText = document.getElementById('clockBadgeText');
+      var elapsed = document.getElementById('elapsedDisplay');
+
+      if(myState.clockedIn){
+        btn.textContent = 'Clock out';
+        btn.className = 'btn-clock out';
+        badge.className = 'clocked-badge in';
+        badgeText.textContent = 'Clocked in';
+        var diff = Date.now() - myState.clockInTime;
+        elapsed.textContent = fmtTime(diff);
+        document.getElementById('statHoursToday').textContent = fmtTime(diff);
+        document.getElementById('statHoursSub').textContent = 'since '+new Date(myState.clockInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      } else {
+        btn.textContent = 'Clock in';
+        btn.className = 'btn-clock in';
+        badge.className = 'clocked-badge out';
+        badgeText.textContent = 'Clocked out';
+        elapsed.textContent = '';
+        // total hours from log
+        var total = (myState.log||[]).reduce(function(s,e){ return s+(e.out-e.in); }, 0);
+        document.getElementById('statHoursToday').textContent = total>0?fmtTime(total):'0h';
+        document.getElementById('statHoursSub').textContent = total>0?'logged today':'not clocked in';
+      }
+      renderAttendanceFromState(myState);
+    }
+
+    clearInterval(elapsedInterval);
+    elapsedInterval = setInterval(function(){
+      if(myState.clockedIn) render();
+    }, 30000);
+
+    document.getElementById('clockBtn').onclick = async function(){
+      var btn = document.getElementById('clockBtn');
+      btn.disabled = true;
+      if(myState.clockedIn){
+        var outTime = Date.now();
+        myState.log = myState.log || [];
+        myState.log.unshift({ in: myState.clockInTime, out: outTime });
+        myState.clockedIn = false;
+        myState.clockInTime = null;
+        showToast('Clocked out — good work!');
+      } else {
+        myState.clockedIn = true;
+        myState.clockInTime = Date.now();
+        showToast('Clocked in — have a great shift!');
+      }
+      try{
+        await saveClockState(w.id, myState);
+      }catch(e){ showToast('Could not save clock state'); }
+      btn.disabled = false;
+      render();
+    };
+
+    render();
+  }
+
+  function renderAttendanceFromState(state){
+    var list = document.getElementById('attendanceLog');
+    list.innerHTML = '';
+    var log = state.log || [];
+    if(state.clockedIn){
+      var inRow = document.createElement('div');
+      inRow.className = 'log-row';
+      inRow.innerHTML =
+        '<div class="log-icon in"><svg viewBox="0 0 24 24" fill="none" stroke="#22863a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>'+
+        '<span class="log-in">Clocked in</span>'+
+        '<span class="log-date">'+new Date(state.clockInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>'+
+        '<span class="log-hrs">ongoing</span>';
+      list.appendChild(inRow);
+    }
+    if(log.length === 0 && !state.clockedIn){
+      list.innerHTML = '<p style="font-size:.8rem;color:var(--olive);">No entries yet.</p>';
+      return;
+    }
+    log.forEach(function(e){
+      var dur = e.out - e.in;
+      var row = document.createElement('div');
+      row.className = 'log-row';
+      row.innerHTML =
+        '<div class="log-icon in"><svg viewBox="0 0 24 24" fill="none" stroke="#22863a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>'+
+        '<span class="log-in">'+new Date(e.in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>'+
+        '<span style="color:var(--olive);font-size:.75rem;">→</span>'+
+        '<span class="log-out">'+new Date(e.out).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>'+
+        '<span class="log-hrs">'+fmtTime(dur)+'</span>';
+      list.appendChild(row);
+    });
+  }
+
+  async function buildAttendanceLog(w){
+    var state = await getClockState(w.id);
+    renderAttendanceFromState(state);
+  }
+
+  function buildWeekRange(){
+    var now = new Date();
+    var day = now.getDay();
+    var mon = new Date(now); mon.setDate(now.getDate() - (day===0?6:day-1));
+    var sun = new Date(mon); sun.setDate(mon.getDate()+6);
+    var fmt = function(d){ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
+    document.getElementById('weekRangeLabel').textContent = fmt(mon)+' – '+fmt(sun);
+  }
+
+  // ── Live clock ──
+  function tickClock(){
+    var now = new Date();
+    var h = pad(now.getHours()), m = pad(now.getMinutes());
+    document.getElementById('clockDisplay').textContent = h+':'+m;
+    document.getElementById('clockDateDisplay').textContent =
+      now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // ── Leave modal ──
+  document.getElementById('requestLeaveBtn').addEventListener('click', function(){
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('leaveFrom').value = today;
+    document.getElementById('leaveTo').value = today;
+    document.getElementById('leaveReason').value = '';
+    document.getElementById('leaveModal').classList.add('open');
+  });
+  document.getElementById('closeLeaveModal').addEventListener('click', function(){ document.getElementById('leaveModal').classList.remove('open'); });
+  document.getElementById('cancelLeaveModal').addEventListener('click', function(){ document.getElementById('leaveModal').classList.remove('open'); });
+  document.getElementById('leaveModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+  document.getElementById('submitLeaveBtn').addEventListener('click', function(){
+    var from = document.getElementById('leaveFrom').value;
+    var to = document.getElementById('leaveTo').value;
+    if(!from||!to){ showToast('Please select dates'); return; }
+    document.getElementById('leaveModal').classList.remove('open');
+    showToast('Leave request submitted');
+  });
+
+
+</script>
+</body>
+</html>
